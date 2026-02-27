@@ -1,0 +1,93 @@
+<div class="card">
+    <p-toast></p-toast>
+    <p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+
+    <div class="flex justify-content-between align-items-center mb-4">
+        <h2 class="m-0">Manage Books</h2>
+        <button pButton pRipple label="Add Book" icon="pi pi-plus" class="p-button-success"
+            (click)="openNew()"></button>
+    </div>
+
+    <div class="flex flex-column md:flex-row md:justify-content-between mb-3 gap-3">
+        <div class="p-input-icon-left">
+            <i class="pi pi-search"></i>
+            <input pInputText type="text" [(ngModel)]="searchTerm" (input)="onSearch()"
+                placeholder="Search by name..." />
+        </div>
+        <p-dropdown [options]="categories" [(ngModel)]="selectedCategory" optionLabel="name" [showClear]="true"
+            placeholder="Filter by Category" (onChange)="onCategoryFilterChange()"
+            [style]="{'min-width':'200px'}"></p-dropdown>
+    </div>
+
+    <p-table [value]="books" [rows]="10" [paginator]="true" responsiveLayout="scroll" [rowHover]="true" dataKey="id"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries" [showCurrentPageReport]="true">
+        <ng-template pTemplate="header">
+            <tr>
+                <th pSortableColumn="bookName">Book Name <p-sortIcon field="bookName"></p-sortIcon></th>
+                <th pSortableColumn="author">Author <p-sortIcon field="author"></p-sortIcon></th>
+                <th pSortableColumn="isbn">ISBN <p-sortIcon field="isbn"></p-sortIcon></th>
+                <th pSortableColumn="publishedDate">Published <p-sortIcon field="publishedDate"></p-sortIcon></th>
+                <th pSortableColumn="category.name">Category <p-sortIcon field="category.name"></p-sortIcon></th>
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-book>
+            <tr>
+                <td>{{book.bookName}}</td>
+                <td>{{book.author}}</td>
+                <td>{{book.isbn}}</td>
+                <td>{{book.publishedDate | date}}</td>
+                <td>{{book.category.name}}</td>
+                <td>
+                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2"
+                        (click)="editBook(book)"></button>
+                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning"
+                        (click)="deleteBook(book)"></button>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<p-dialog [(visible)]="bookDialog" [style]="{width: '500px'}" [header]="editing ? 'Edit Book' : 'New Book'"
+    [modal]="true" styleClass="p-fluid">
+    <ng-template pTemplate="content">
+        <form [formGroup]="bookForm">
+            <div class="field mb-3">
+                <label for="bookName">Book Name</label>
+                <input type="text" pInputText id="bookName" formControlName="bookName" required />
+                <small class="p-error" *ngIf="submitted && !bookForm.get('bookName')?.valid">Book name is
+                    required.</small>
+            </div>
+            <div class="field mb-3">
+                <label for="author">Author</label>
+                <input type="text" pInputText id="author" formControlName="author" required />
+                <small class="p-error" *ngIf="submitted && !bookForm.get('author')?.valid">Author is required.</small>
+            </div>
+            <div class="field mb-3">
+                <label for="isbn">ISBN</label>
+                <input type="text" pInputText id="isbn" formControlName="isbn" required />
+                <small class="p-error" *ngIf="submitted && !bookForm.get('isbn')?.valid">ISBN is required.</small>
+            </div>
+            <div class="field mb-3">
+                <label for="publishedDate">Published Date</label>
+                <p-calendar id="publishedDate" formControlName="publishedDate" [showIcon]="true"
+                    dateFormat="yy-mm-dd"></p-calendar>
+                <small class="p-error" *ngIf="submitted && !bookForm.get('publishedDate')?.valid">Published date is
+                    required.</small>
+            </div>
+            <div class="field mb-3">
+                <label for="category">Category</label>
+                <p-dropdown [options]="categories" formControlName="category" optionLabel="name"
+                    placeholder="Select Category"></p-dropdown>
+                <small class="p-error" *ngIf="submitted && !bookForm.get('category')?.valid">Category is
+                    required.</small>
+            </div>
+        </form>
+    </ng-template>
+
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Cancel" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
+        <button pButton pRipple label="Save" icon="pi pi-check" class="p-button-text" (click)="saveBook()"></button>
+    </ng-template>
+</p-dialog>

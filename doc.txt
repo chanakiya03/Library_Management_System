@@ -1,0 +1,9 @@
+mvn spring-boot:run
+
+
+
+npm Install
+npm run dev
+
+
+
